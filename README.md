@@ -23,13 +23,13 @@ built around the **CVE-2026-98260** timer exploit (posix-cpu-timers UAF) and a
 | --- | --- |
 | Device | **SM-S928B** (Galaxy S24 Ultra, e3q, Snapdragon 8 Gen 3) |
 | Tested firmware | **S928BXXU6EZIF** (OneUI 8, kernel `6.1.162-android14-11`) |
-| Root module | **KernelSU 3.2.5** KDP-patched (`ksud-s25u-kdp`, versionCode 32525) |
-| Manager | **KernelSU 3.2.5** (`me.weishu.kernelsu`) |
+| Root module | **KernelSU Next** KDP-patched (`ksud-s25u-kdp`) |
+| Manager | **KernelSU Next** (`com.rifsxd.ksunext`) |
 | EZJ1 | **confirmed working by an XDA user on S928BXXS6EZJ1** (third-party report) |
 
-The official KernelSU **3.3.x LKM panics** on this Samsung kernel, so this fork
-ships the stable KDP-patched **3.2.5** module and offers the matching 3.2.5
-manager after success. A 3.3.1 manager will show “kernel needs update”.
+This fork integrates **KernelSU Next** (`com.rifsxd.ksunext`), offering the
+matching KernelSU Next manager after success (with fallback support for legacy
+`me.weishu.kernelsu`).
 
 ## Overview
 
@@ -38,8 +38,8 @@ manager after success. A 3.3.1 manager will show “kernel needs update”.
 | Exploit | CVE-2026-98260 (`timer.c`, built by Gradle) |
 | Read/write | pipe_buffer kernel read + pipe merge write |
 | Root injection | fake workqueue item → `call_usermodehelper` → `uhexec` |
-| Root module | KernelSU **3.2.5** KDP-patched (`ksud-s25u-kdp`) |
-| Manager | KernelSU **3.2.5** (`me.weishu.kernelsu`, versionCode 32525) |
+| Root module | KernelSU Next KDP-patched (`ksud-s25u-kdp`) |
+| Manager | KernelSU Next (`com.rifsxd.ksunext`) |
 | Execution context | Shizuku shell (uid 2000) |
 | Root lifetime | Per-boot (ephemeral — cleared on reboot) |
 
@@ -65,16 +65,16 @@ XDA user has also confirmed it working on **S928BXXS6EZJ1**.
 - **Auto-root after reboot** — boot receiver → WorkManager chain that waits
   for Shizuku, then runs the chain headless with progress notifications;
   a failed run disables the option itself (boot-loop protection)
-- Post-success dialog with the official **KernelSU 3.2.5 manager** download link
+- Post-success dialog with the **KernelSU Next manager** download link
 - The exploit payload is compiled automatically by Gradle
 
 ## Requirements
 
 1. **Shizuku** running (wireless debugging). For auto-root: enable Shizuku's
    boot auto-start and grant its permission to SamTimer once.
-2. The **KernelSU 3.2.5 manager** — the app offers the download link after
+2. The **KernelSU Next manager** — the app offers the download link after
    a successful run, or install it directly:
-   [KernelSU_v3.2.5_32525-release.apk](https://github.com/tiann/KernelSU/releases/download/v3.2.5/KernelSU_v3.2.5_32525-release.apk)
+   [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk)
 
 ## Build
 

@@ -1,6 +1,9 @@
 package com.roottimer.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
@@ -10,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -182,6 +186,13 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onOpenManager = { openManager() },
+                    onClearLogs = { logs.clear() },
+                    onCopyLogs = {
+                        val text = logs.joinToString("\n")
+                        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("SamTimer Logs", text))
+                        Toast.makeText(this@MainActivity, getString(R.string.log_copied), Toast.LENGTH_SHORT).show()
+                    },
                 )
 
                 if (showRunConfirm) {
@@ -417,6 +428,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openManager() {
+        val launchIntent = packageManager.getLaunchIntentForPackage("com.rifsxd.ksunext")
+            ?: packageManager.getLaunchIntentForPackage("me.weishu.kernelsu")
+        if (launchIntent != null) {
+            runCatching { startActivity(launchIntent) }
+                .onFailure { appendLog("error launching manager app: ${it.message}") }
+            return
+        }
         runCatching {
             startActivity(
                 Intent(

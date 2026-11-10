@@ -10,7 +10,7 @@
     <string name="root_rooted">Rooted</string>
     <string name="root_not_rooted">Not rooted</string>
     <string name="root_unknown">Cannot check</string>
-    <string name="root_rooted_detail">KernelSU module live — grant su in the manager app</string>
+    <string name="root_rooted_detail">KernelSU Next module live — grant su in the manager app</string>
     <string name="root_not_detail">Root is cleared on reboot</string>
     <string name="root_unknown_detail">No permission — checked automatically once Shizuku connects</string>
 
@@ -69,22 +69,27 @@
     <string name="notif_auto_started">Auto-root started</string>
     <string name="notif_binding">Binding Shizuku UserService…</string>
     <string name="notif_success">Auto-root succeeded ✓</string>
-    <string name="notif_success_text">KernelSU module loaded — grant su in the manager app</string>
+    <string name="notif_success_text">KernelSU Next module loaded — grant su in the manager app</string>
     <string name="notif_fail">Auto-root failed</string>
     <string name="notif_skip">Auto-root skipped</string>
     <string name="notif_skip_text">Shizuku did not start after boot — check the Shizuku app</string>
     <string name="notif_already">Already rooted</string>
-    <string name="notif_already_text">The KernelSU module is already loaded</string>
+    <string name="notif_already_text">The KernelSU Next module is already loaded</string>
     <string name="notif_no_perm">No Shizuku permission — run the app manually once, then try again</string>
     <string name="notif_timeout">Timed out (9 min)</string>
     <string name="notif_bind_fail_fmt">UserService bind failed: %1$s</string>
     <string name="notif_fail_exit_fmt">Auto-root failed (exit=%1$d)</string>
     <string name="notif_disabled_hint">Auto-root has been disabled — retry manually in the app</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_copy">Copy</string>
+    <string name="log_copied">Logs copied to clipboard</string>
+    <string name="device_status_header">DEVICE STATUS</string>
+    <string name="automation_header">AUTOMATION</string>
     <string name="credits">by RiosWesley (GitHub) · fntz1 (XDA)</string>
-    <string name="manager_button">KernelSU 3.2.5 manager</string>
+    <string name="manager_button">KernelSU Next manager</string>
     <string name="manager_dialog_title">Root succeeded</string>
-    <string name="manager_dialog_msg">Install the KernelSU 3.2.5 manager to match the loaded module. If the 3.3.1 manager is already installed, uninstall it first — Android may refuse the 3.2.5 downgrade. The 3.3.1 manager shows “kernel needs update”.</string>
-    <string name="manager_dialog_open">Download manager</string>
+    <string name="manager_dialog_msg">Install the KernelSU Next manager to manage root permissions. If another manager is already installed, uninstall it first to avoid conflicts.</string>
+    <string name="manager_dialog_open">Download KernelSU Next</string>
     <string name="manager_dialog_later">Later</string>
-    <string name="manager_url" translatable="false">https://github.com/tiann/KernelSU/releases/download/v3.2.5/KernelSU_v3.2.5_32525-release.apk</string>
+    <string name="manager_url" translatable="false">https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk</string>
 </resources>

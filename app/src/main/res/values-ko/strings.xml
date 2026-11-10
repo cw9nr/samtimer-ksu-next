@@ -10,7 +10,7 @@
     <string name="root_rooted">루팅 됨</string>
     <string name="root_not_rooted">루팅 안 됨</string>
     <string name="root_unknown">확인 불가</string>
-    <string name="root_rooted_detail">KernelSU 모듈 Live · 매니저에서 su 승인 후 사용</string>
+    <string name="root_rooted_detail">KernelSU Next 모듈 Live · 매니저에서 su 승인 후 사용</string>
     <string name="root_not_detail">재부팅하면 루팅은 해제됩니다</string>
     <string name="root_unknown_detail">권한 없음 — Shizuku 연결 후 자동 확인됩니다</string>
 
@@ -69,15 +69,26 @@
     <string name="notif_auto_started">자동 루팅 시작</string>
     <string name="notif_binding">Shizuku UserService 바인딩 중…</string>
     <string name="notif_success">자동 루팅 성공 ✓</string>
-    <string name="notif_success_text">KernelSU 모듈 로드됨 — 매니저에서 su 승인 후 사용</string>
+    <string name="notif_success_text">KernelSU Next 모듈 로드됨 — 매니저에서 su 승인 후 사용</string>
     <string name="notif_fail">자동 루트 실패</string>
     <string name="notif_skip">자동 루트 건너뜀</string>
     <string name="notif_skip_text">Shizuku가 부팅 후 실행되지 않았습니다 — Shizuku 앱을 확인하세요</string>
     <string name="notif_already">이미 루팅됨</string>
-    <string name="notif_already_text">KernelSU 모듈이 이미 로드되어 있습니다</string>
+    <string name="notif_already_text">KernelSU Next 모듈이 이미 로드되어 있습니다</string>
     <string name="notif_no_perm">Shizuku 권한이 없습니다 — 앱에서 수동으로 한 번 실행한 뒤 다시 시도하세요</string>
     <string name="notif_timeout">타임아웃 (9분)</string>
     <string name="notif_bind_fail_fmt">UserService 바인딩 실패: %1$s</string>
     <string name="notif_fail_exit_fmt">자동 루트 실패 (exit=%1$d)</string>
     <string name="notif_disabled_hint">자동 루트를 비활성화했습니다 — 앱에서 수동 재시도하세요</string>
+    <string name="credits">by RiosWesley (GitHub) · fntz1 (XDA)</string>
+    <string name="manager_button">KernelSU Next 매니저</string>
+    <string name="manager_dialog_title">루트 성공</string>
+    <string name="manager_dialog_msg">루트 권한 관리를 위해 KernelSU Next 매니저를 설치하세요. 다른 매니저가 이미 설치되어 있다면 충돌 방지를 위해 먼저 삭제해 주세요.</string>
+    <string name="manager_dialog_open">KernelSU Next 다운로드</string>
+    <string name="manager_dialog_later">나중에</string>
+    <string name="log_clear">비우기</string>
+    <string name="log_copy">복사</string>
+    <string name="log_copied">로그가 클립보드에 복사되었습니다</string>
+    <string name="device_status_header">기기 상태</string>
+    <string name="automation_header">자동화</string>
 </resources>

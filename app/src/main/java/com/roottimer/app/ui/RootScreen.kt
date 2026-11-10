@@ -1,28 +1,53 @@
 package com.roottimer.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -30,17 +55,24 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -48,28 +80,65 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.roottimer.app.R
 
-/** One app-level status line: dot + label + colored text. */
 @Composable
-fun StatusRow(label: String, value: String, dotColor: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(9.dp)
-                .background(dotColor, CircleShape)
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = TextSecondary
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            value,
-            style = MaterialTheme.typography.labelLarge,
-            color = dotColor,
-            fontWeight = FontWeight.SemiBold
-        )
+fun StatusBadge(
+    title: String,
+    status: String,
+    dotColor: Color,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    val animatedDotColor by animateColorAsState(targetValue = dotColor, label = "dotColor")
+
+    Surface(
+        modifier = modifier,
+        color = Surface2,
+        shape = RoundedCornerShape(14.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(animatedDotColor.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = animatedDotColor,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(Modifier.height(1.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(6.dp)
+                            .background(animatedDotColor, CircleShape)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = animatedDotColor
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -90,257 +159,560 @@ fun RootScreen(
     onRun: () -> Unit,
     onAutoToggle: (Boolean) -> Unit,
     onOpenManager: () -> Unit,
+    onClearLogs: () -> Unit = {},
+    onCopyLogs: () -> Unit = {},
 ) {
-    Surface(color = Bg, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            // ── Header ────────────────────────────────────────────────
-            Column(
-                Modifier
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseAlpha"
+    )
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 0.98f,
+        targetValue = 1.02f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseScale"
+    )
+
+    val isRooted = rootDot == Accent || rootDot == AccentBright
+
+    Surface(
+        color = Bg,
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+        ) {
+            // ── Modern Sleek Header ───────────────────────────────────────────
+            Row(
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)
+                    .padding(top = 16.dp, bottom = 12.dp, start = 4.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .shadow(12.dp, RoundedCornerShape(12.dp), spotColor = Accent)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF10B981), Color(0xFF064E3B))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
-                        Icons.Filled.Bolt,
+                        imageVector = Icons.Filled.Bolt,
                         contentDescription = null,
-                        tint = Accent,
-                        modifier = Modifier.size(28.dp)
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp)
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        stringResource(R.string.app_title),
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Surface(
-                        color = Surface2,
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        Text(
-                            "v1.3",
-                            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                    }
                 }
-                Text(
-                    stringResource(R.string.app_subtitle),
-                    Modifier.padding(top = 2.dp),
-                    fontSize = 13.sp,
-                    color = TextSecondary
-                )
-                Text(
-                    stringResource(R.string.credits),
-                    Modifier.padding(top = 2.dp),
-                    fontSize = 11.sp,
-                    color = Accent
-                )
+
+                Spacer(Modifier.width(14.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.app_title),
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TextPrimary,
+                            letterSpacing = (-0.5).sp
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            color = Surface2,
+                            shape = RoundedCornerShape(6.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
+                        ) {
+                            Text(
+                                text = "v1.3",
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = NeonCyan
+                            )
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.app_subtitle),
+                        fontSize = 11.sp,
+                        color = TextMuted,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
 
-            // ── Status card ──────────────────────────────────────────
+            // ── Device Status Dashboard Card ─────────────────────────────────
             Card(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .shadow(
+                        elevation = if (isRooted) 8.dp else 2.dp,
+                        shape = RoundedCornerShape(20.dp),
+                        spotColor = if (isRooted) AccentGlow else Color.Transparent
+                    ),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = Surface1),
-                shape = RoundedCornerShape(18.dp)
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (isRooted) Accent.copy(alpha = 0.4f) else CardBorder
+                )
             ) {
-                Column(Modifier.padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            if (rootDot == Accent) Icons.Filled.CheckCircle else Icons.Filled.Info,
-                            contentDescription = null,
-                            tint = rootDot,
-                            modifier = Modifier.size(30.dp)
+                Column(modifier = Modifier.padding(16.dp)) {
+                    // Title section
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.device_status_header),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextMuted,
+                            letterSpacing = 1.sp
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Column {
+                        if (isRooted) {
+                            Surface(
+                                color = Accent.copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(20.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .size(6.dp)
+                                            .background(Accent, CircleShape)
+                                    )
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        "ACTIVE",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Accent
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    // Hero status row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(rootDot.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isRooted) Icons.Filled.CheckCircle else Icons.Filled.Security,
+                                contentDescription = null,
+                                tint = rootDot,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+
+                        Spacer(Modifier.width(14.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                rootLabel,
-                                fontSize = 18.sp,
+                                text = rootLabel,
+                                fontSize = 19.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = rootDot
                             )
+                            Spacer(Modifier.height(2.dp))
                             Text(
-                                rootDetail,
+                                text = rootDetail,
                                 fontSize = 12.sp,
+                                lineHeight = 16.sp,
                                 color = TextSecondary
                             )
                         }
                     }
+
                     Spacer(Modifier.height(14.dp))
-                    HorizontalDivider(color = Color(0xFF232A34))
+                    HorizontalDivider(color = CardBorder, thickness = 1.dp)
                     Spacer(Modifier.height(12.dp))
-                    StatusRow("Shizuku", shizukuLabel, shizukuDot)
-                    if (rootDot == Accent) {
-                        Spacer(Modifier.height(6.dp))
-                        TextButton(onClick = onOpenManager) {
-                            Text(
-                                stringResource(R.string.manager_button),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Accent
-                            )
+
+                    // Sub-status badges row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        StatusBadge(
+                            title = "SHIZUKU",
+                            status = shizukuLabel,
+                            dotColor = shizukuDot,
+                            icon = Icons.Filled.VpnKey,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    // Quick Manager Button
+                    if (isRooted) {
+                        Spacer(Modifier.height(12.dp))
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = onOpenManager
+                                ),
+                            color = Surface2,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.OpenInNew,
+                                        contentDescription = null,
+                                        tint = Accent,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.manager_button),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Accent
+                                    )
+                                }
+                                Text(
+                                    text = "v3.4.2 APK",
+                                    fontSize = 11.sp,
+                                    color = TextMuted,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
-            // ── Run button ───────────────────────────────────────────
+            // ── Action Button ────────────────────────────────────────────────
             Button(
                 onClick = onRun,
                 enabled = runEnabled,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .height(56.dp),
+                    .height(54.dp)
+                    .then(
+                        if (isRunning) Modifier.scale(pulseScale) else Modifier
+                    ),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Accent,
-                    contentColor = OnAccent,
+                    containerColor = if (isRooted) Surface3 else Accent,
+                    contentColor = if (isRooted) AccentBright else OnAccent,
                     disabledContainerColor = Surface2,
-                    disabledContentColor = TextSecondary
-                )
+                    disabledContentColor = TextMuted
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = if (runEnabled && !isRooted) 6.dp else 0.dp,
+                    pressedElevation = 2.dp
+                ),
+                contentPadding = PaddingValues(horizontal = 20.dp)
             ) {
                 if (isRunning) {
                     CircularProgressIndicator(
-                        Modifier.size(22.dp),
-                        color = OnAccent,
+                        modifier = Modifier.size(20.dp),
+                        color = if (isRooted) AccentBright else OnAccent,
                         strokeWidth = 2.5.dp
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text(runLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = runLabel,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.3.sp
+                    )
                 } else {
                     Icon(
-                        if (rootDot == Accent) Icons.Filled.RestartAlt else Icons.Filled.Bolt,
+                        imageVector = if (isRooted) Icons.Filled.RestartAlt else Icons.Filled.Bolt,
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text(runLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = runLabel,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.3.sp
+                    )
+                }
+            }
+
+            // ── Status banner if message present ─────────────────────────────
+            AnimatedVisibility(
+                visible = statusText.isNotBlank(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    color = statusColor.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, statusColor.copy(alpha = 0.25f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier
+                                .size(7.dp)
+                                .background(statusColor, CircleShape)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = statusText,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = statusColor,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 
             Spacer(Modifier.height(10.dp))
 
-            // ── Status line ──────────────────────────────────────────
-            if (statusText.isNotBlank()) {
-                Text(
-                    statusText,
-                    Modifier.fillMaxWidth(),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = statusColor,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-                Spacer(Modifier.height(6.dp))
-            }
-
-            Spacer(Modifier.height(6.dp))
-
-            // ── Auto-root switch ─────────────────────────────────────
+            // ── Auto-root Settings Card ──────────────────────────────────────
             Card(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = Surface1),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
             ) {
                 Row(
-                    Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Surface2),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Autorenew,
+                            contentDescription = null,
+                            tint = if (autoRoot) Accent else TextMuted,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            stringResource(R.string.auto_title),
-                            fontSize = 15.sp,
+                            text = stringResource(R.string.auto_title),
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TextPrimary
                         )
                         Text(
-                            stringResource(R.string.auto_desc),
+                            text = stringResource(R.string.auto_desc),
                             fontSize = 11.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            lineHeight = 14.sp
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     Switch(
                         checked = autoRoot,
                         onCheckedChange = onAutoToggle,
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = OnAccent,
                             checkedTrackColor = Accent,
-                            uncheckedThumbColor = TextSecondary,
-                            uncheckedTrackColor = Surface2
+                            uncheckedThumbColor = TextMuted,
+                            uncheckedTrackColor = Surface2,
+                            uncheckedBorderColor = CardBorder
                         )
                     )
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
-            // ── Log terminal ─────────────────────────────────────────
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Filled.Description,
-                    contentDescription = null,
-                    tint = TextSecondary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.log_label),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextSecondary,
-                    letterSpacing = 2.sp
-                )
-            }
-            Spacer(Modifier.height(6.dp))
+            // ── Live Console Output Card ─────────────────────────────────────
             Card(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .weight(1f)
-                    .padding(bottom = 16.dp),
-                colors = CardDefaults.cardColors(containerColor = Term),
-                shape = RoundedCornerShape(16.dp)
+                    .padding(bottom = 12.dp),
+                colors = CardDefaults.cardColors(containerColor = TermBg),
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
             ) {
-                val listState = rememberLazyListState()
-                LaunchedEffect(logs.size) {
-                    if (logs.isNotEmpty()) listState.animateScrollToItem(logs.size - 1)
-                }
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                ) {
-                    items(logs) { line ->
-                        val color = when {
-                            line.contains("ROOT OK") || line.contains("KSU_LOADED") ||
-                                line.contains("성공") || line.contains("verified") -> Accent
-                            line.contains("실패") || line.contains("error") ||
-                                line.contains("[-]") -> Danger
-                            line.contains("[!]") || line.contains("warn") -> Warn
-                            else -> Color(0xFFB7C2CE)
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Console Header Bar
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = TermHeader
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Traffic lights design accent
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(
+                                    Modifier
+                                        .size(9.dp)
+                                        .background(Color(0xFFEF4444), CircleShape)
+                                )
+                                Box(
+                                    Modifier
+                                        .size(9.dp)
+                                        .background(Color(0xFFF59E0B), CircleShape)
+                                )
+                                Box(
+                                    Modifier
+                                        .size(9.dp)
+                                        .background(Color(0xFF10B981), CircleShape)
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Icon(
+                                imageVector = Icons.Filled.Terminal,
+                                contentDescription = null,
+                                tint = TextMuted,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "CONSOLE",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextMuted,
+                                letterSpacing = 1.sp
+                            )
+                            Spacer(Modifier.weight(1f))
+
+                            // Copy logs button
+                            IconButton(
+                                onClick = onCopyLogs,
+                                modifier = Modifier.size(28.dp),
+                                enabled = logs.isNotEmpty()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.ContentCopy,
+                                    contentDescription = stringResource(R.string.log_copy),
+                                    tint = if (logs.isNotEmpty()) TextSecondary else TextMuted.copy(alpha = 0.4f),
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+
+                            // Clear logs button
+                            IconButton(
+                                onClick = onClearLogs,
+                                modifier = Modifier.size(28.dp),
+                                enabled = logs.isNotEmpty()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.DeleteOutline,
+                                    contentDescription = stringResource(R.string.log_clear),
+                                    tint = if (logs.isNotEmpty()) TextSecondary else TextMuted.copy(alpha = 0.4f),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
-                        Text(
-                            line,
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp,
-                            fontFamily = FontFamily.Monospace,
-                            color = color
-                        )
+                    }
+
+                    HorizontalDivider(color = CardBorder, thickness = 1.dp)
+
+                    // Logs list
+                    val listState = rememberLazyListState()
+                    LaunchedEffect(logs.size) {
+                        if (logs.isNotEmpty()) listState.animateScrollToItem(logs.size - 1)
+                    }
+
+                    if (logs.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "> Ready. Tap 'Root now' to begin.",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                color = TextMuted
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            itemsIndexed(logs) { index, line ->
+                                val color = when {
+                                    line.contains("ROOT OK") || line.contains("KSU_LOADED") ||
+                                        line.contains("성공") || line.contains("verified") -> AccentBright
+                                    line.contains("실패") || line.contains("error") ||
+                                        line.contains("[-]") -> Danger
+                                    line.contains("[!]") || line.contains("warn") -> Warn
+                                    line.contains("[+]") -> NeonCyan
+                                    else -> Color(0xFF94A3B8)
+                                }
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = String.format("%02d", (index + 1) % 100),
+                                        fontSize = 10.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = TextMuted.copy(alpha = 0.6f),
+                                        modifier = Modifier.width(22.dp)
+                                    )
+                                    Text(
+                                        text = line,
+                                        fontSize = 11.sp,
+                                        lineHeight = 16.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = color,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

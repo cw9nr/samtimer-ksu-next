@@ -1260,11 +1260,11 @@ static void build_payload(unsigned char *buf, size_t off,
     *(unsigned long long *)(buf + off + 0x10) = target;
 }
 
-/* Final stage: hand the root child off to KernelSU (ksud late-load).
+/* Final stage: hand the root child off to KernelSU / KernelSU-Next (ksud late-load).
  * Shape copied verbatim from BuSung-dev/Root-My-Galaxy-Payloads
  * su_daemon.c:run_kernelsu_late_load -- the upstream flow verified across
  * the supported Samsung fleet (fusion-s24u inherited it from them):
- *   - ksud late-load --ephemeral --package-name me.weishu.kernelsu
+ *   - ksud late-load --ephemeral --package-name com.rifsxd.ksunext
  *     (no --allow-shell: su must come from the manager app only;
  *      no --kmi: ksud picks its embedded module from the running kernel)
  *   - executed through the /system/bin/logcat bind mount the C side set up
@@ -1298,6 +1298,10 @@ static void write_ksu_script(void)
         "  echo '[ksu] already_live'\n"
         "  exit 0\n"
         "fi\n"
+        "MGR=com.rifsxd.ksunext\n"
+        "if pm path me.weishu.kernelsu >/dev/null 2>&1 && ! pm path com.rifsxd.ksunext >/dev/null 2>&1; then\n"
+        "  MGR=me.weishu.kernelsu\n"
+        "fi\n"
         /* If the C-side bind mount worked, /system/bin/logcat IS ksud
          * (KDP-safe path).  Real logcat never prints ksud/KernelSU.
          * No --ephemeral: the e1s pair's ksud does not have that option
@@ -1308,12 +1312,12 @@ static void write_ksu_script(void)
         "grep -qiE 'ksud|kernelsu'; then\n"
         "  echo '[ksu] bind mount active, exec via logcat path'\n"
         "  /system/bin/logcat late-load "
-        "--package-name me.weishu.kernelsu\n"
+        "--package-name \"$MGR\"\n"
         "  RC=$?\n"
         "else\n"
         "  echo '[ksu] no bind mount; direct exec (KDP may kill)'\n"
         "  \"$KSUD\" late-load "
-        "--package-name me.weishu.kernelsu\n"
+        "--package-name \"$MGR\"\n"
         "  RC=$?\n"
         "fi\n"
         "echo \"[ksu] late-load rc=$RC\"\n"
